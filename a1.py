@@ -89,6 +89,22 @@ def shift(num, k):
     return num + "0"*k
 
 
+def multiply_single_digit(a, digit, base): 
+    a = remove_zero(a) 
+    if a == "0" or digit == 0: 
+        return "0" 
+    carry = 0 
+    res = "" 
+    for i in range(len(a) - 1, -1, -1): 
+        x = int(a[i]) 
+        product = x * digit + carry 
+        res = str(product % base) + res 
+        carry = product // base 
+    while carry > 0: 
+        res = str(carry % base) + res 
+        carry = carry // base 
+    return remove_zero(res)
+
 # -------------------------
 # Karatsuba Multiplication
 # -------------------------
@@ -97,20 +113,20 @@ def karatsuba(x, y, base):
     x = remove_zero(x)
     y = remove_zero(y)
 
-    if len(x) == 1 and len(y) == 1:
-        p = int(x) * int(y)
-        if p < base:
-            return str(p)
-        return add(str(p//base), str(p%base), base)
-
-    n = max(len(x), len(y))
-    if n % 2 == 1:
-        n += 1
-
-    x = x.zfill(n)
-    y = y.zfill(n)
-
-    m = n // 2
+    if x == "0" or y == "0":
+        return "0" 
+    # Base case 
+    if len(x) == 1 and len(y) == 1: 
+        p = int(x) * int(y) 
+        if p < base: 
+            return str(p) 
+        return str(p // base) + str(p % base) 
+    n = max(len(x), len(y)) 
+    if n % 2 == 1: 
+        n += 1 
+    x = x.zfill(n) 
+    y = y.zfill(n) 
+    m = n // 2 
 
     x1 = x[:-m]
     x0 = x[-m:]
@@ -125,12 +141,17 @@ def karatsuba(x, y, base):
     s2 = add(y1, y0, base)
 
     z1 = karatsuba(s1, s2, base)
-    z1 = subtract(subtract(z1, z2, base), z0, base)
+    
+    z1 = subtract(z1, z2, base) 
+    z1 = subtract(z1, z0, base)
 
     part1 = shift(z2, 2*m)
     part2 = shift(z1, m)
 
-    return remove_zero(add(add(part1, part2, base), z0, base))
+    result = add(part1, part2, base) 
+    result = add(result, z0, base) 
+    
+    return remove_zero(result)
 
 
 # -------------------------
@@ -140,6 +161,9 @@ def divide(a, b, base):
 
     if b == "0":
         return "0"
+        
+    a = remove_zero(a) 
+    b = remove_zero(b)
 
     current = ""
     result = ""
@@ -150,9 +174,13 @@ def divide(a, b, base):
 
         count = 0
 
-        while compare(current, b) >= 0:
-            current = subtract(current, b, base)
-            count += 1
+        for q in range(base - 1, -1, -1): 
+            product = multiply_single_digit(b, q, base) 
+            if compare(product, current) <= 0: 
+                count = q 
+                if q != 0: 
+                    current = subtract(current, product, base) 
+                break
 
         result += str(count)
 
@@ -162,13 +190,13 @@ def divide(a, b, base):
 # -------------------------
 # main
 # -------------------------
-line = sys.stdin.readline().strip()
-
-I1, I2, B = line.split()
-B = int(B)
-
-sum_res = add(I1, I2, B)
-mul_res = karatsuba(I1, I2, B)
-div_res = divide(I1, I2, B)
-
-print(sum_res, mul_res, div_res)
+def main(): 
+    line = sys.stdin.readline().strip() 
+    I1, I2, B = line.split() 
+    B = int(B) 
+    sum_res = add(I1, I2, B)
+    mul_res = karatsuba(I1, I2, B) 
+    div_res = divide(I1, I2, B) 
+    print(sum_res, mul_res, div_res) 
+if __name__ == "__main__": 
+    main()
